@@ -85,7 +85,8 @@ test('pause and remove shut the door and kill devices', async () => {
   assert.match(dev.token, /^cl1_[A-Za-z0-9_-]{43}$/);
   assert.equal((await app('dogear').verifyDeviceToken(dev.token)).user.userId, uid);
   assert.equal((await app('pedigree').verifyDeviceToken(dev.token)).user, null); // other app
-  assert.equal((await app('dogear').verifyDeviceToken(dev.token.slice(0, -1) + 'A')).user, null);
+  const wrong = dev.token.slice(0, -1) + (dev.token.endsWith('A') ? 'B' : 'A'); // always differs
+  assert.equal((await app('dogear').verifyDeviceToken(wrong)).user, null);
 
   await admin().setStatus({ userId: uid, status: 'paused' });
   assert.equal((await app('dogear').verifyDeviceToken(dev.token)).user, null);
