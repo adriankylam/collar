@@ -6,21 +6,25 @@
 export const APPS = {
   pedigree: {
     name: 'Pedigree',
+    url: 'https://pedigree.adrianlam.com/', // domain not final yet
     scope: 'tree', // scope = a tree id, '*' = every tree
     roles: ['viewer', 'member', 'editor', 'reviewer', 'manager'],
   },
   dogear: {
     name: 'Dogear',
+    url: 'https://dogear.adrianlam.com/',
     scope: 'space', // scope = a space id ('personal:<userId>' or a shared space), '*' = all
     roles: ['viewer', 'editor', 'owner'],
   },
   park: {
     name: 'Park',
+    url: 'https://park.adrianlam.com/',
     scope: 'board',
     roles: ['viewer', 'editor', 'owner'],
   },
   paws: {
     name: 'Paws',
+    url: 'https://paws.adrianlam.com/',
     scope: 'app',
     roles: ['reader'],
   },

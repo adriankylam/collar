@@ -10,7 +10,7 @@
   // CF_API_TOKEN, CF_ACCOUNT_ID, ACCESS_GROUP_ID. Keep them on deploy.
   "keep_vars": true,
   "d1_databases": [
-    { "binding": "DB", "database_name": "collar", "database_id": "REPLACE_WITH_COLLAR_D1_ID" }
+    { "binding": "DB", "database_name": "collar", "database_id": "39a9b984-c23c-4b80-8f16-2b1df00368aa" }
   ],
   "observability": { "enabled": true }
 }
