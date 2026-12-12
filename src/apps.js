@@ -22,6 +22,12 @@ export const APPS = {
     scope: 'board',
     roles: ['viewer', 'editor', 'owner'],
   },
+  chow: {
+    name: 'Chow',
+    url: 'https://chow.adrianlam.com/',
+    scope: 'household', // scope = a household id, '*' = every household
+    roles: ['viewer', 'cook', 'editor', 'owner'],
+  },
   paws: {
     name: 'Paws',
     url: 'https://paws.adrianlam.com/',
