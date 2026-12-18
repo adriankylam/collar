@@ -22,9 +22,9 @@ export const APPS = {
     scope: 'board',
     roles: ['viewer', 'editor', 'owner'],
   },
-  chow: { // shown as Rover since 18 Dec 2026 (the app id stays chow)
-    name: 'Rover',
-    url: 'https://rover.adrianlam.com/',
+  chow: { // shown as Satchel since 18 Dec 2026 (the app id stays chow)
+    name: 'Satchel',
+    url: 'https://satchel.adrianlam.com/',
     scope: 'household', // scope = a household id, '*' = every household
     roles: ['viewer', 'cook', 'editor', 'owner'],
   },
