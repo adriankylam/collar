@@ -79,6 +79,18 @@ test('highest role wins across scope, * and groups', async () => {
   assert.equal(collarRole(user, 'tree9', ORDER), 'editor');
 });
 
+test('a phone nobody used for 90 days is signed out', async () => {
+  const uid = (await app('dogear').invite({ email: 'idle@example.com', scope: 'family', role: 'editor' })).user.userId;
+  const { token, id } = (await app('dogear').issueDeviceToken({ userId: uid, label: 'Old iPhone' })).device;
+  const db = env.DB;
+  const ago = (days) => new Date(Date.now() - days * 86400e3).toISOString();
+  await db.prepare('UPDATE devices SET created_at = ?, used_at = ? WHERE id = ?').bind(ago(400), ago(80), id).run();
+  assert.equal((await app('dogear').verifyDeviceToken(token)).user.userId, uid); // counts as use
+  await db.prepare('UPDATE devices SET used_at = ? WHERE id = ?').bind(ago(91), id).run();
+  assert.equal((await app('dogear').verifyDeviceToken(token)).user, null);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM devices WHERE id = ?').bind(id).first()).n, 0);
+});
+
 test('pause and remove shut the door and kill devices', async () => {
   const uid = (await app('dogear').invite({ email: 'sis@example.com', scope: 'family', role: 'editor' })).user.userId;
   const dev = (await app('dogear').issueDeviceToken({ userId: uid, label: 'iPhone' })).device;

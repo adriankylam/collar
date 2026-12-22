@@ -7,6 +7,9 @@ import { APPS } from './apps.js';
 
 const PREFIX = 'cl1_';
 const TOKEN_RE = /^cl1_[A-Za-z0-9_-]{43}$/;
+// A phone nobody has used for this long has to be linked again, so a lost or sold one
+// doesn't stay signed in for good.
+export const IDLE_MS = 90 * 86400e3;
 const USED_EVERY_MS = 3600e3; // stamp used_at at most hourly (saves D1 writes)
 
 function b64url(bytes) {
@@ -38,10 +41,15 @@ export async function issueDevice(env, app, userId, label = '') {
 export async function verifyDevice(env, app, token) {
   if (typeof token !== 'string' || !TOKEN_RE.test(token)) return null;
   const row = await env.DB.prepare(
-    `SELECT d.id AS device_id, d.app, d.label, d.used_at, u.* FROM devices d JOIN users u ON u.id = d.user_id WHERE d.hash = ?`,
+    `SELECT d.id AS device_id, d.app, d.label, d.used_at, d.created_at AS linked_at, u.* FROM devices d JOIN users u ON u.id = d.user_id WHERE d.hash = ?`,
   ).bind(await hashToken(token)).first();
   if (!row || row.app !== app) return null;
   if (row.status !== 'active' && row.status !== 'invited') return null;
+  if (Date.now() - Date.parse(row.used_at || row.linked_at) > IDLE_MS) {
+    await env.DB.prepare('DELETE FROM devices WHERE id = ?').bind(row.device_id).run();
+    await audit(env, { actor: 'system', app, action: 'device_expire', target: row.device_id });
+    return null;
+  }
   if (!row.used_at || Date.now() - Date.parse(row.used_at) > USED_EVERY_MS) {
     await env.DB.prepare(`UPDATE devices SET used_at = ? WHERE id = ?`).bind(new Date().toISOString(), row.device_id).run();
   }
